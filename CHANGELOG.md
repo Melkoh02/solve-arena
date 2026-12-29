@@ -39,7 +39,7 @@ Mobile-focused round of fixes and features: native share invites, exit confirmat
 
 ### Fixed
 
-- **Multiplayer reconnection race after backgrounding the browser produced a 3-player ghost in a 2-player room and stranded the user's solves on an abandoned id.** When a mobile client wakes from background it can reconnect with a new socket id and emit `rejoin-room` *before* the server's ping timeout (60s) has detected the old socket is dead — leaving the abandoned entry in `room.players` with `disconnected: false`. The handler's old condition (`oldPlayer && oldPlayer.disconnected`) skipped the transfer in that race and added the new socket as a fresh player without removing the stale one. Now the transfer runs whenever `oldPlayer` exists in the room, and the abandoned socket is force-disconnected so its eventual disconnect handler no-ops instead of starting a stray 30-second grace timer.
+- **Multiplayer reconnection race after backgrounding the browser produced a 3-player ghost in a 2-player room and stranded the user's solves on an abandoned id.** When a mobile client wakes from background it can reconnect with a new socket id and emit `rejoin-room` _before_ the server's ping timeout (60s) has detected the old socket is dead — leaving the abandoned entry in `room.players` with `disconnected: false`. The handler's old condition (`oldPlayer && oldPlayer.disconnected`) skipped the transfer in that race and added the new socket as a fresh player without removing the stale one. Now the transfer runs whenever `oldPlayer` exists in the room, and the abandoned socket is force-disconnected so its eventual disconnect handler no-ops instead of starting a stray 30-second grace timer.
 - **`Best time so far` PB toast on mobile overlapped the history-drawer peek bar's tap target.** Snackbar now lifts ~80 px (plus safe-area inset) above the default position when `useIsMobile()` is true, in both Solo and Room.
 
 ## [1.3.5] - 2026-04-26
@@ -67,8 +67,6 @@ Polish for the multiplayer mobile history bottomsheet.
 - **Round pill in the mobile multiplayer history bottomsheet ended at the viewport edge in 3+ player rooms, with the trailing player cells visibly spilling out the right side when scrolled.** The outer `Stack` in `MobileResultsList` was sized to its scroll container's width (block-default 100%), so each `RoundCard`'s flex-stretch made the pill exactly viewport-wide while the inner row of player cells exceeded that. Sizing the outer Stack to `width: max-content, minWidth: 100%` lets the pill stretch to encompass every player cell when the row overflows horizontally, while still filling the viewport in narrow-content cases.
 - **Time column in the mobile multiplayer history rows wasn't aligned across rows.** The time `Typography` had no fixed width, so the +2 / DNF / picker / color-square columns shifted horizontally between rows depending on whether the time was 4 chars (`9.42`) or 5 (`10.80`). Reserved a `4.5rem` `minWidth` on the time element so the trailing controls now line up consistently across rows.
 - **Own-row color picker sat at the end of the row, immediately adjacent to the next player's color marker on horizontal scroll** — the two circles were easy to confuse. Moved the picker to immediately after the time so it visually groups with one's own data, and dropped its size from 22px to 18px to match the other players' color square.
-
-
 
 Mobile-mode polish across history, timer keys, and scramble preview.
 

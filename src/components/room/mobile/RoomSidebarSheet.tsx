@@ -255,7 +255,9 @@ const PlayerCard = observer(function PlayerCard({
   const hasFinished = !!currentSolve;
   const isDisconnected = !!player.disconnected;
   const isSolving =
-    !hasFinished && !isDisconnected && roomStore.solvingPlayerIds.has(player.id);
+    !hasFinished &&
+    !isDisconnected &&
+    roomStore.solvingPlayerIds.has(player.id);
 
   const dotColor = isDisconnected
     ? '#f44336'
