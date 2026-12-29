@@ -6,79 +6,20 @@ Solve Arena — a speedcube timer with solo and multiplayer modes. React 19 + Vi
 
 ## Git Workflow
 
-### Branches
+Branches, commits, PRs, CI, versioning and releases follow the universal workflow in `~/.claude/CLAUDE.md`. If you can't read that file, the essentials are: never commit directly to `master` or `develop`, branch from `develop`, open PRs into `develop`, use conventional commits with no co-author line, and never release or deploy without the user's explicit OK.
 
-- `master` — stable releases only. Never push directly. Receives merges from `develop`. Pushed to GitHub Pages by CI on every push.
-- `develop` — integration branch. All work merges here first before going to `master`.
-- `feat/<name>` — feature branches. Branch from `develop`, merge back into `develop`.
-- `fix/<name>` — bug fix branches. Branch from `develop`, merge back into `develop`.
-- `refactor/<name>` — restructure without behavior change. Branch from `develop`.
+This repo's stable branch is `master`.
 
-### Branch Lifecycle
+### Release Specifics
 
-**For bug fixes (e.g., timer not stopping, history reordering):**
-
-1. `git checkout develop && git checkout -b fix/<name>`
-2. Make changes, commit.
-3. When done: merge into `develop`. Do NOT merge directly into `master`.
-
-**For features (e.g., adding a stat, a new shortcut):**
-
-1. `git checkout develop && git checkout -b feat/<name>`
-2. Make changes, commit.
-3. When done: merge into `develop`. Do NOT merge directly into `master`.
-
-**Multiple branches can coexist on `develop`.** Features and fixes accumulate on `develop` until the user decides to cut a release. There is no schedule — the user explicitly says when to release.
-
-**Debug instrumentation never lands on `develop`.** Bright-color paints, console.logs, alert() prints, large debug sentinels, hardcoded test data — anything used for local diagnosis must be reverted before commit. If a debug branch (e.g. `debug/<name>`) is created for visual diagnosis, it stays local: when you find the actual fix, make it on a fresh `fix/<name>` branch (cherry-pick or just rewrite the relevant change), and merge **that** into `develop`. The debug branch is throwaway. Never merge a `debug/*` branch into `develop` even after cleanup — the branch name and history advertise scratch-quality work.
-
-### Versioning (Semantic Versioning)
-
-The version number is decided at release time, not when creating branches. Look at everything on `develop` since the last release and apply these rules:
-
-- **Patch (X.Y.Z+1)** — only bug fixes, no new features. Example: 1.0.1 → 1.0.2.
-- **Minor (X.Y+1.0)** — new features added, existing features still work the same. Example: 1.0.2 → 1.1.0.
-- **Major (X+1.0.0)** — breaking changes that could affect saved data (localStorage shape, settings format). Example: 1.1.0 → 2.0.0.
-
-When in doubt, ask the user what version they want.
-
-### Release Process
-
-**Deploys require explicit user consent. Always.** Never deploy on your own initiative — even if the user labels the underlying work "urgent", "asap", or "needed yesterday". "Fix this asap" means fix the code asap; it does **not** mean push to prod. The user always wants to test changes locally before they ship. Only proceed with a deploy when the user explicitly says to release / deploy / push to master / ship / etc.
-
-When in doubt, finish the fix on `develop`, summarize what's stacked, and ask: "ready to deploy as vX.Y.Z, or want to test first?"
-
-Only start this when the user explicitly says to release.
-
-1. On `develop`, ensure all feature/fix branches are merged and everything is tested.
-2. Determine version number based on changes since last release (see Versioning above).
-3. Bump `version` in `package.json` on `develop` and commit: `git commit -m "chore: bump version to vX.Y.Z"`.
-4. Merge to master: `git checkout master && git merge develop --no-ff -m "release: vX.Y.Z"`.
-5. Update `CHANGELOG.md` on master:
-   - Add a new section above the previous version (follow [Keep a Changelog](https://keepachangelog.com/) format with Added/Changed/Fixed/Removed sections as needed).
-   - Add the release link at the bottom of the file: `[X.Y.Z]: https://github.com/Melkoh02/solve-arena/releases/tag/vX.Y.Z`.
-   - Commit: `git commit -m "docs: update CHANGELOG for vX.Y.Z"`.
-6. Tag the release as an annotated tag: `git tag -a vX.Y.Z -m "vX.Y.Z — <title>"`. Annotated tags carry author/date/message and survive `git push --follow-tags`; lightweight tags (`git tag vX.Y.Z`) get silently skipped.
-7. Push master and tags: `git push origin master --follow-tags` — triggers GitHub Actions to deploy to GitHub Pages.
-8. Sync develop: `git checkout develop && git merge master && git push origin develop`.
-9. (Optional) Create a GitHub release using the CHANGELOG entry as the notes: `gh release create vX.Y.Z -t "vX.Y.Z — <title>" --notes-from-tag` (or pass `-F` with a notes file).
+- **Version** lives in `package.json`.
+- Changes to the localStorage shape or settings format that could affect saved data count as **major**.
 
 ### Deployment
 
 Pushing to `master` triggers `.github/workflows/deploy.yml`, which builds the client (`yarn build`) and deploys to GitHub Pages (custom domain `solvearena.net` per `CNAME`). The Express server (multiplayer) deploys separately on Render via `render.yaml`.
 
 `VITE_SOCKET_URL` is a build-time secret pointing at the Render server.
-
-### Commit Messages
-
-Use conventional commits, no co-author line:
-
-- `feat:` — new feature
-- `fix:` — bug fix
-- `refactor:` — code restructure without behavior change
-- `perf:` — performance improvement
-- `docs:` — documentation only
-- `chore:` — build/config changes
 
 ## Code Standards
 
