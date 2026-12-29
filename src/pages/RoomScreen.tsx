@@ -603,9 +603,7 @@ const RoomScreen = observer(function RoomScreen() {
                     size="small"
                     onClick={handleShareInvite}
                     sx={{ p: 0.5 }}>
-                    <ShareIcon
-                      sx={{ fontSize: 16, color: 'text.secondary' }}
-                    />
+                    <ShareIcon sx={{ fontSize: 16, color: 'text.secondary' }} />
                   </IconButton>
                 </Stack>
                 <Stack direction="row" spacing={0.5} alignItems="center">
